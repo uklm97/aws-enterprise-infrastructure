@@ -24,9 +24,9 @@ resource "aws_db_parameter_group" "main" {
 resource "aws_db_option_group" "main" {
   for_each = aws_vpc.main
 
-  name                     = "${var.project_name}-${each.key}-option-group"
-  engine_name              = "mysql"
-  major_engine_version     = "8.0"
+  name                 = "${var.project_name}-${each.key}-option-group"
+  engine_name          = "mysql"
+  major_engine_version = "8.0"
 
   tags = {
     Name = "${var.project_name}-${each.key}-option-group"
@@ -57,13 +57,13 @@ resource "aws_db_instance" "production" {
   option_group_name    = aws_db_option_group.main["production"].name
 
   backup_retention_period = 7
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "sun:04:00-sun:05:00"
+  backup_window           = "03:00-04:00"
+  maintenance_window      = "sun:04:00-sun:05:00"
 
-  multi_az               = true
-  publicly_accessible    = false
-  skip_final_snapshot    = true
-  deletion_protection    = false
+  multi_az            = true
+  publicly_accessible = false
+  skip_final_snapshot = true
+  deletion_protection = false
 
   tags = {
     Name = "${var.project_name}-production-db"
@@ -94,13 +94,13 @@ resource "aws_db_instance" "development" {
   option_group_name    = aws_db_option_group.main["development"].name
 
   backup_retention_period = 3
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "sun:04:00-sun:05:00"
+  backup_window           = "03:00-04:00"
+  maintenance_window      = "sun:04:00-sun:05:00"
 
-  multi_az               = false
-  publicly_accessible    = false
-  skip_final_snapshot    = true
-  deletion_protection    = false
+  multi_az            = false
+  publicly_accessible = false
+  skip_final_snapshot = true
+  deletion_protection = false
 
   tags = {
     Name = "${var.project_name}-development-db"
@@ -131,13 +131,13 @@ resource "aws_db_instance" "shared_services" {
   option_group_name    = aws_db_option_group.main["shared_services"].name
 
   backup_retention_period = 7
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "sun:04:00-sun:05:00"
+  backup_window           = "03:00-04:00"
+  maintenance_window      = "sun:04:00-sun:05:00"
 
-  multi_az               = true
-  publicly_accessible    = false
-  skip_final_snapshot    = true
-  deletion_protection    = false
+  multi_az            = true
+  publicly_accessible = false
+  skip_final_snapshot = true
+  deletion_protection = false
 
   tags = {
     Name = "${var.project_name}-shared-db"

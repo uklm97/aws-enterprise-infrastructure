@@ -7,26 +7,26 @@ resource "aws_security_group" "production_web" {
   vpc_id      = aws_vpc.main["production"].id
 
   ingress {
-    description = "HTTP from ALB"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
+    description     = "HTTP from ALB"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
     security_groups = [aws_security_group.production_alb.id]
   }
 
   ingress {
-    description = "HTTPS from ALB"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
+    description     = "HTTPS from ALB"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
     security_groups = [aws_security_group.production_alb.id]
   }
 
   ingress {
-    description = "SSH from bastion"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
+    description     = "SSH from bastion"
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
     security_groups = [aws_security_group.bastion.id]
   }
 
@@ -81,10 +81,10 @@ resource "aws_security_group" "production_db" {
   vpc_id      = aws_vpc.main["production"].id
 
   ingress {
-    description = "MySQL from web servers"
-    from_port   = 3306
-    to_port     = 3306
-    protocol    = "tcp"
+    description     = "MySQL from web servers"
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
     security_groups = [aws_security_group.production_web.id]
   }
 
@@ -107,26 +107,26 @@ resource "aws_security_group" "development_web" {
   vpc_id      = aws_vpc.main["development"].id
 
   ingress {
-    description = "HTTP from ALB"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
+    description     = "HTTP from ALB"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
     security_groups = [aws_security_group.development_alb.id]
   }
 
   ingress {
-    description = "HTTPS from ALB"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
+    description     = "HTTPS from ALB"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
     security_groups = [aws_security_group.development_alb.id]
   }
 
   ingress {
-    description = "SSH from bastion"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
+    description     = "SSH from bastion"
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
     security_groups = [aws_security_group.bastion.id]
   }
 
@@ -181,10 +181,10 @@ resource "aws_security_group" "development_db" {
   vpc_id      = aws_vpc.main["development"].id
 
   ingress {
-    description = "MySQL from web servers"
-    from_port   = 3306
-    to_port     = 3306
-    protocol    = "tcp"
+    description     = "MySQL from web servers"
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
     security_groups = [aws_security_group.development_web.id]
   }
 
@@ -207,18 +207,18 @@ resource "aws_security_group" "shared_db" {
   vpc_id      = aws_vpc.main["shared_services"].id
 
   ingress {
-    description = "MySQL from production"
-    from_port   = 3306
-    to_port     = 3306
-    protocol    = "tcp"
+    description     = "MySQL from production"
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
     security_groups = [aws_security_group.production_web.id]
   }
 
   ingress {
-    description = "MySQL from development"
-    from_port   = 3306
-    to_port     = 3306
-    protocol    = "tcp"
+    description     = "MySQL from development"
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
     security_groups = [aws_security_group.development_web.id]
   }
 

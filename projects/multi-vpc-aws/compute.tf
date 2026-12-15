@@ -23,6 +23,8 @@ resource "aws_launch_template" "production" {
 
   key_name = aws_key_pair.main.key_name
 
+  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
+
   network_interfaces {
     associate_public_ip_address = false
     security_groups             = [aws_security_group.production_web.id]
@@ -46,6 +48,8 @@ resource "aws_launch_template" "development" {
   instance_type = var.instance_type
 
   key_name = aws_key_pair.main.key_name
+
+  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
 
   network_interfaces {
     associate_public_ip_address = false

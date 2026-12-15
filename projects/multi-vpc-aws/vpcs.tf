@@ -27,7 +27,7 @@ resource "aws_internet_gateway" "main" {
 resource "aws_eip" "nat" {
   for_each = var.enable_nat_gateway ? aws_vpc.main : {}
 
-  domain = "vpc"
+  domain     = "vpc"
   depends_on = [aws_internet_gateway.main]
 
   tags = {
@@ -52,11 +52,11 @@ resource "aws_nat_gateway" "main" {
 # Create Public Subnets
 resource "aws_subnet" "public" {
   for_each = {
-    for pair in setproduct(keys(var.public_subnet_cidrs), range(length(var.public_subnet_cidrs[keys(var.public_subnet_cidrs)[0]]))) : 
+    for pair in setproduct(keys(var.public_subnet_cidrs), range(length(var.public_subnet_cidrs[keys(var.public_subnet_cidrs)[0]]))) :
     "${pair[0]}-${pair[1]}" => {
-      vpc_key = pair[0]
+      vpc_key  = pair[0]
       az_index = pair[1]
-      cidr = var.public_subnet_cidrs[pair[0]][pair[1]]
+      cidr     = var.public_subnet_cidrs[pair[0]][pair[1]]
     }
   }
 
@@ -74,11 +74,11 @@ resource "aws_subnet" "public" {
 # Create Private Subnets
 resource "aws_subnet" "private" {
   for_each = {
-    for pair in setproduct(keys(var.private_subnet_cidrs), range(length(var.private_subnet_cidrs[keys(var.private_subnet_cidrs)[0]]))) : 
+    for pair in setproduct(keys(var.private_subnet_cidrs), range(length(var.private_subnet_cidrs[keys(var.private_subnet_cidrs)[0]]))) :
     "${pair[0]}-${pair[1]}" => {
-      vpc_key = pair[0]
+      vpc_key  = pair[0]
       az_index = pair[1]
-      cidr = var.private_subnet_cidrs[pair[0]][pair[1]]
+      cidr     = var.private_subnet_cidrs[pair[0]][pair[1]]
     }
   }
 
@@ -95,11 +95,11 @@ resource "aws_subnet" "private" {
 # Create Database Subnets
 resource "aws_subnet" "database" {
   for_each = {
-    for pair in setproduct(keys(var.database_subnet_cidrs), range(length(var.database_subnet_cidrs[keys(var.database_subnet_cidrs)[0]]))) : 
+    for pair in setproduct(keys(var.database_subnet_cidrs), range(length(var.database_subnet_cidrs[keys(var.database_subnet_cidrs)[0]]))) :
     "${pair[0]}-${pair[1]}" => {
-      vpc_key = pair[0]
+      vpc_key  = pair[0]
       az_index = pair[1]
-      cidr = var.database_subnet_cidrs[pair[0]][pair[1]]
+      cidr     = var.database_subnet_cidrs[pair[0]][pair[1]]
     }
   }
 
