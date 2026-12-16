@@ -116,34 +116,55 @@ class SecurityAuditor:
         
         try:
             users = self.iam_client.list_users()
-            user_analysis = []
-            
-            for user in users['Users']:
-                user_info = {
-                    'username': user['UserName'],
-                    'arn': user['Arn'],
-                    'create_date': user['CreateDate'].isoformat(),
-                    'password_last_used': user.get('PasswordLastUsed', {}).get('isoformat') if user.get('PasswordLastUsed') else None,
-                    'mfa_enabled': self.check_mfa_enabled(user['UserName']),
-                    'access_keys': self.get_user_access_keys(user['UserName']),
-                    'attached_policies': self.get_attached_policies(user['UserName']),
-                    'inline_policies': self.get_inline_policies(user['UserName']),
-                    'groups': self.get_user_groups(user['UserName']),
-                    'security_issues': []
-                }
-                
-                # Check for security issues
-                security_issues = self._check_user_security_issues(user_info)
-                user_info['security_issues'] = security_issues
-                self.total_issues += len(security_issues)
-                
-                user_analysis.append(user_info)
-            
-            return user_analysis
-            
+            return [self._analyze_single_user(user) for user in users['Users']]
         except ClientError as e:
             self.logger.error(f"Error analyzing IAM users: {str(e)}")
             return []
+    
+    def _analyze_single_user(self, user: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Analyze a single IAM user.
+        
+        Args:
+            user (Dict[str, Any]): User data from IAM API
+            
+        Returns:
+            Dict[str, Any]: Analyzed user information
+        """
+        username: str = user['UserName']
+        user_info: Dict[str, Any] = {
+            'username': username,
+            'arn': user['Arn'],
+            'create_date': user['CreateDate'].isoformat(),
+            'password_last_used': self._extract_password_last_used(user),
+            'mfa_enabled': self.check_mfa_enabled(username),
+            'access_keys': self.get_user_access_keys(username),
+            'attached_policies': self.get_attached_policies(username),
+            'inline_policies': self.get_inline_policies(username),
+            'groups': self.get_user_groups(username),
+            'security_issues': []
+        }
+        
+        # Check for security issues
+        security_issues: List[Dict[str, Any]] = self._check_user_security_issues(user_info)
+        user_info['security_issues'] = security_issues
+        self.total_issues += len(security_issues)
+        
+        return user_info
+    
+    def _extract_password_last_used(self, user: Dict[str, Any]) -> Any:
+        """
+        Extract password last used date from user data.
+        
+        Args:
+            user (Dict[str, Any]): User data from IAM API
+            
+        Returns:
+            Any: ISO format timestamp or None
+        """
+        if user.get('PasswordLastUsed'):
+            return user['PasswordLastUsed'].isoformat()
+        return None
     
     def analyze_iam_roles(self) -> List[Dict[str, Any]]:
         """
@@ -158,33 +179,40 @@ class SecurityAuditor:
         
         try:
             roles = self.iam_client.list_roles()
-            role_analysis = []
-            
-            for role in roles['Roles']:
-                role_info = {
-                    'role_name': role['RoleName'],
-                    'arn': role['Arn'],
-                    'create_date': role['CreateDate'].isoformat(),
-                    'description': role.get('Description', ''),
-                    'max_session_duration': role.get('MaxSessionDuration'),
-                    'attached_policies': self.get_role_attached_policies(role['RoleName']),
-                    'inline_policies': self.get_role_inline_policies(role['RoleName']),
-                    'trust_policy': self.get_role_trust_policy(role['RoleName']),
-                    'security_issues': []
-                }
-                
-                # Check for security issues
-                security_issues = self._check_role_security_issues(role_info)
-                role_info['security_issues'] = security_issues
-                self.total_issues += len(security_issues)
-                
-                role_analysis.append(role_info)
-            
-            return role_analysis
-            
+            return [self._analyze_single_role(role) for role in roles['Roles']]
         except ClientError as e:
             self.logger.error(f"Error analyzing IAM roles: {str(e)}")
             return []
+    
+    def _analyze_single_role(self, role: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Analyze a single IAM role.
+        
+        Args:
+            role (Dict[str, Any]): Role data from IAM API
+            
+        Returns:
+            Dict[str, Any]: Analyzed role information
+        """
+        role_name: str = role['RoleName']
+        role_info: Dict[str, Any] = {
+            'role_name': role_name,
+            'arn': role['Arn'],
+            'create_date': role['CreateDate'].isoformat(),
+            'description': role.get('Description', ''),
+            'max_session_duration': role.get('MaxSessionDuration'),
+            'attached_policies': self.get_role_attached_policies(role_name),
+            'inline_policies': self.get_role_inline_policies(role_name),
+            'trust_policy': self.get_role_trust_policy(role_name),
+            'security_issues': []
+        }
+        
+        # Check for security issues
+        security_issues: List[Dict[str, Any]] = self._check_role_security_issues(role_info)
+        role_info['security_issues'] = security_issues
+        self.total_issues += len(security_issues)
+        
+        return role_info
     
     def analyze_iam_policies(self) -> List[Dict[str, Any]]:
         """
@@ -304,15 +332,16 @@ class SecurityAuditor:
                         mfa_analysis['users_without_mfa'].append(user['UserName'])
                         
                         # Add finding for users without MFA
-                        self.findings.append({
-                            'type': 'security',
-                            'severity': 'high',
-                            'category': 'iam',
-                            'title': 'User without MFA',
-                            'description': f"User {user['UserName']} does not have MFA enabled",
-                            'resource': user['Arn'],
-                            'recommendation': 'Enable MFA for all IAM users'
-                        })
+                        self.findings.append(
+                            self._create_finding(
+                                'high',
+                                'iam',
+                                'User without MFA',
+                                f"User {user['UserName']} does not have MFA enabled",
+                                user['Arn'],
+                                'Enable MFA for all IAM users'
+                            )
+                        )
                         
                 except ClientError as e:
                     self.logger.warning(f"Could not check MFA for user {user['UserName']}: {str(e)}")
@@ -843,6 +872,39 @@ class SecurityAuditor:
             return []
     
     # Security issue checking methods
+    def _create_finding(
+        self,
+        severity: str,
+        category: str,
+        title: str,
+        description: str,
+        resource: str,
+        recommendation: str
+    ) -> Dict[str, Any]:
+        """
+        Create a standardized finding dictionary.
+        
+        Args:
+            severity (str): Finding severity level
+            category (str): Finding category
+            title (str): Finding title
+            description (str): Detailed description
+            resource (str): Affected resource
+            recommendation (str): Remediation recommendation
+            
+        Returns:
+            Dict[str, Any]: Formatted finding
+        """
+        return {
+            'type': 'security',
+            'severity': severity,
+            'category': category,
+            'title': title,
+            'description': description,
+            'resource': resource,
+            'recommendation': recommendation
+        }
+    
     def _check_user_security_issues(self, user_info: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Check for security issues in user configuration."""
         issues = []

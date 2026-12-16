@@ -12,10 +12,9 @@ Version: 1.0.0
 import argparse
 import json
 import logging
-import os
 import sys
 import yaml
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 
@@ -379,6 +378,10 @@ Examples:
                        help='Enable verbose logging')
     parser.add_argument('--debug', action='store_true',
                        help='Enable debug logging')
+    
+    # Mock mode argument
+    parser.add_argument('--mock-mode', action='store_true',
+                       help='Run with synthetic data (no AWS credentials required)')
     
     args = parser.parse_args()
     

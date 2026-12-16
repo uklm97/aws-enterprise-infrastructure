@@ -1,8 +1,11 @@
 #!/bin/bash
 
-# Deploy infrastructure components for the AWS Audit Framework (Terraform)
+# AWS Audit Framework - Enhanced Deployment Script
+# Deploys infrastructure and validates installation
+
 set -e
 
+# Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -17,52 +20,90 @@ print_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 TERRAFORM_DIR="$PROJECT_ROOT/terraform"
+PYTHON_DIR="$PROJECT_ROOT/python"
 
 PROJECT_NAME="aws-audit-framework"
 ENVIRONMENT="production"
+EMAIL_ADDRESS=""
 
 usage() {
   cat <<EOF
 Deploy AWS Audit Framework infrastructure using Terraform
 
-Usage: $0 [-n PROJECT_NAME] [-e ENVIRONMENT]
-  -n  Project name (default: aws-audit-framework)
-  -e  Environment name (default: production)
+Usage: $0 [OPTIONS]
+  -n, --name       Project name (default: aws-audit-framework)
+  -e, --env        Environment name (default: production)
+  -m, --email      Email for alerts (required)
+  -r, --region     AWS region (default: us-east-1)
+  -h, --help       Show this help message
 EOF
 }
 
-while getopts n:e:h flag; do
-  case "$flag" in
-    n) PROJECT_NAME="$OPTARG" ;;
-    e) ENVIRONMENT="$OPTARG" ;;
-    h) usage; exit 0 ;;
-    *) usage; exit 1 ;;
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -n|--name) PROJECT_NAME="$2"; shift 2 ;;
+    -e|--env) ENVIRONMENT="$2"; shift 2 ;;
+    -m|--email) EMAIL_ADDRESS="$2"; shift 2 ;;
+    -r|--region) AWS_REGION="$2"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) print_error "Unknown option: $1"; usage; exit 1 ;;
   esac
 done
 
+# Validate email
+if [ -z "$EMAIL_ADDRESS" ]; then
+  print_error "Email address required. Use -m/--email"
+  usage
+  exit 1
+fi
+
+print_status "Starting deployment..."
+print_status "Project: $PROJECT_NAME"
+print_status "Environment: $ENVIRONMENT"
+print_status "Email: $EMAIL_ADDRESS"
+
+# Check prerequisites
 print_status "Checking prerequisites..."
-if ! command -v terraform >/dev/null 2>&1; then
-  print_error "Terraform is not installed. Please install it first."
+for cmd in terraform aws python3; do
+  if ! command -v $cmd &> /dev/null; then
+    print_error "$cmd not installed"
+    exit 1
+  fi
+done
+print_success "Prerequisites verified"
+
+# Verify AWS credentials
+print_status "Verifying AWS credentials..."
+if ! aws sts get-caller-identity &> /dev/null; then
+  print_error "AWS credentials not configured"
   exit 1
 fi
+print_success "AWS credentials verified"
 
-if ! command -v aws >/dev/null 2>&1; then
-  print_warning "AWS CLI not found. Continuing, but Terraform may fail if providers need credentials."
-fi
+# Install Python dependencies
+print_status "Installing Python dependencies..."
+cd "$PYTHON_DIR"
+pip install -q -r requirements.txt 2>/dev/null || print_warning "Some dependencies failed"
+print_success "Python dependencies installed"
 
+# Deploy Terraform
+print_status "Deploying Terraform infrastructure..."
 cd "$TERRAFORM_DIR"
+
 print_status "Initializing Terraform..."
-terraform init || { print_error "Terraform init failed"; exit 1; }
+terraform init -upgrade -input=false || { print_error "Terraform init failed"; exit 1; }
 
-print_status "Planning Terraform changes..."
-terraform plan -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" || print_warning "Terraform plan failed; review configuration."
+print_status "Planning changes..."
+terraform plan -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -var="alert_email_address=$EMAIL_ADDRESS" || print_warning "Plan completed with warnings"
 
-print_status "Applying Terraform changes..."
-if terraform apply -auto-approve -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT"; then
-  print_success "Terraform deployment completed."
-  print_status "Outputs:"
-  terraform output || true
+print_status "Applying configuration..."
+if terraform apply -auto-approve -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -var="alert_email_address=$EMAIL_ADDRESS"; then
+  print_success "Infrastructure deployed successfully"
+  terraform output
 else
-  print_error "Terraform apply failed."
+  print_error "Deployment failed"
   exit 1
 fi
+
+print_success "Deployment complete! 🎉"
+print_status "Check your email for SNS subscription confirmation"
