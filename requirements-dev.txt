@@ -1,24 +1,8 @@
-# Include production requirements
 -r requirements.txt
-
-# Testing
-pytest>=7.0.0
-pytest-cov>=4.0.0
-pytest-mock>=3.10.0
-moto>=4.0.0
-pytest-asyncio>=0.21.0
-
-# Code quality
-black>=23.0.0
-flake8>=6.0.0
-isort>=5.12.0
-mypy>=1.0.0
-pylint>=2.16.0
-
-# Documentation
-mkdocs>=1.4.0
-mkdocs-material>=9.0.0
-
-# Development tools
-ipython>=8.0.0
-ipdb>=0.13.0
+pytest==7.4.0
+pytest-cov==4.1.0
+black==23.9.0
+flake8==6.0.0
+mypy==1.5.0
+pylint==2.17.0
+isort==5.12.0

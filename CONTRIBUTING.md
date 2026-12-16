@@ -1,104 +1,174 @@
-# Contributing to AWS Cost Governance
+# Contributing to AWS Cost Governance Platform
+
+We welcome contributions from the community! This document provides guidelines for contributing to the project.
 
 ## Code of Conduct
 
-Please be respectful and constructive in all interactions.
+Please be respectful and professional in all interactions.
 
 ## Getting Started
 
-1. Fork the repository
-2. Clone your fork: `git clone https://github.com/your-username/aws-enterprise-infrastructure.git`
-3. Create a feature branch: `git checkout -b feature/your-feature`
-4. Set up development environment: `make install-dev`
+1. **Fork the repository** on GitHub
+2. **Clone your fork** locally:
+   ```bash
+   git clone https://github.com/your-username/aws-enterprise-infrastructure.git
+   cd projects/aws-cost-governance
+   ```
+3. **Create a feature branch**:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
 
 ## Development Workflow
 
-### Before Committing
+### Setup Development Environment
 
-1. Run tests: `make test`
-2. Format code: `make format`
-3. Run linting: `make lint`
-4. Update documentation if needed
+```bash
+# Install dependencies
+make install
 
-### Commit Messages
-
-Use clear, descriptive commit messages:
-```
-type(scope): description
-
-type: feat, fix, docs, style, refactor, test, chore
-scope: module or component affected
-description: what changed and why
+# Verify setup
+make test
 ```
 
-Examples:
+### Making Changes
+
+1. **Follow code conventions**:
+   - Use Python 3.10+ syntax
+   - Add type hints to all functions
+   - Write comprehensive docstrings
+   - Follow PEP 8 style guide
+
+2. **Write tests for new functionality**:
+   ```bash
+   # Create test_*.py file in tests/unit/ or tests/integration/
+   # Ensure all tests pass
+   make test
+   ```
+
+3. **Format and lint your code**:
+   ```bash
+   make format    # Auto-format with black
+   make lint      # Check for issues
+   ```
+
+### Commit Guidelines
+
+- Use clear, descriptive commit messages
+- Reference issue numbers when applicable
+- Example: `feat: Add cost optimization engine for resource rightsizing (#42)`
+
+Commit types:
+- `feat:` - New feature
+- `fix:` - Bug fix
+- `docs:` - Documentation changes
+- `test:` - Test changes
+- `chore:` - Build, dependencies, etc.
+- `refactor:` - Code refactoring
+
+### Testing Requirements
+
+- All new code must have unit tests
+- Tests must pass: `make test`
+- Coverage must not decrease
+- Integration tests for new API endpoints
+
+```bash
+# Run specific test
+pytest python/tests/unit/test_your_test.py -v
+
+# Check coverage
+make coverage
 ```
-feat(budget): add budget validation
-fix(budget_manager): handle missing account ID
-docs: update deployment guide
-```
 
-### Pull Requests
+## Submitting Changes
 
-1. Update your branch: `git pull origin main`
-2. Push your changes: `git push origin feature/your-feature`
-3. Create a Pull Request on GitHub
-4. Ensure CI/CD pipeline passes
-5. Request review from maintainers
+1. **Push to your fork**:
+   ```bash
+   git push origin feature/your-feature-name
+   ```
 
-### Code Review Checklist
+2. **Create a Pull Request** on GitHub:
+   - Use a clear title describing the changes
+   - Reference related issues
+   - Provide description of changes
+   - Ensure CI/CD checks pass
 
-- [ ] Tests pass
-- [ ] Code is formatted
-- [ ] Documentation is updated
-- [ ] No secrets in code
-- [ ] Error handling is complete
-- [ ] Logging is appropriate
-
-## Testing Requirements
-
-- Minimum 80% code coverage
-- All new features require tests
-- Integration tests for AWS API calls
-- Error cases must be tested
+3. **Code Review**:
+   - Address review feedback promptly
+   - Engage in constructive discussion
+   - Request re-review when changes are made
 
 ## Documentation
 
-- Update README for user-facing changes
-- Update API.md for API changes
-- Add docstrings to functions
-- Update CHANGELOG.md
-
-## Code Style
-
-### Python
-
-- Follow PEP 8
-- Use type hints
-- Max line length: 120 characters
-- Use descriptive variable names
-
-### Terraform
-
-- Use `terraform fmt` for formatting
-- Document variables and outputs
-- Use descriptive resource names
+- Update README.md if needed
+- Add docstrings to new functions/classes
+- Include examples for new features
+- Update changelog in CONTRIBUTING.md
 
 ## Reporting Issues
 
-Include:
-- Clear description of issue
-- Steps to reproduce
-- Expected vs actual behavior
-- Environment details (OS, Python version, etc.)
-- Relevant logs or error messages
+1. **Check existing issues** to avoid duplicates
+2. **Provide detailed information**:
+   - Description of the issue
+   - Steps to reproduce
+   - Expected vs actual behavior
+   - Environment (Python version, OS, etc.)
+   - Logs and error messages
+
+3. **Use clear titles** and descriptions
+
+## Project Structure
+
+```
+python/
+├── budget/           # Budget management
+├── monitoring/       # Cost monitoring
+├── optimization/     # Optimization engine
+├── automation/       # Automation workflows
+├── utils/            # Utility functions
+├── tests/            # Test suite
+├── config.py         # Configuration
+├── constants.py      # Constants
+└── logger.py         # Logging
+```
+
+## Standards
+
+### Code Quality
+
+- Type hints required
+- Docstrings for all functions
+- 90%+ test coverage
+- Black formatting
+- Flake8 linting
+- MyPy type checking
+
+### Testing
+
+- Unit tests for all functions
+- Integration tests for workflows
+- Minimum 80% coverage
+- All tests must pass
+
+### Documentation
+
+- Clear README section
+- Usage examples
+- API documentation
+- Configuration guide
 
 ## Questions?
 
-- Check documentation in `/docs`
-- Open a GitHub Discussion
-- Contact maintainers
+Feel free to:
+- Open an issue for questions
+- Use GitHub Discussions
+- Contact the development team
 
 ## License
 
-By contributing, you agree your code is licensed under MIT License.
+By contributing, you agree that your contributions will be licensed under the MIT License.
+
+---
+
+**Thank you for contributing to AWS Cost Governance Platform!**

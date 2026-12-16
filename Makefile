@@ -1,81 +1,51 @@
-.PHONY: help install test lint format clean deploy destroy validate
+.PHONY: help install test test-unit test-integration coverage lint format clean build
 
 help:
-	@echo "AWS Cost Governance - Available Commands"
-	@echo ""
-	@echo "Setup:"
-	@echo "  make install         Install dependencies"
-	@echo "  make install-dev     Install dev dependencies"
-	@echo ""
-	@echo "Testing:"
-	@echo "  make test            Run all tests"
-	@echo "  make test-unit       Run unit tests only"
-	@echo "  make test-int        Run integration tests"
-	@echo "  make test-cov        Run tests with coverage"
-	@echo ""
-	@echo "Code Quality:"
-	@echo "  make lint            Run linting"
-	@echo "  make format          Format code"
-	@echo "  make format-check    Check format without changes"
-	@echo ""
-	@echo "Deployment:"
-	@echo "  make validate        Validate Terraform"
-	@echo "  make plan            Plan Terraform deployment"
-	@echo "  make deploy          Deploy to AWS"
-	@echo "  make destroy         Destroy AWS resources"
-	@echo ""
-	@echo "Utilities:"
-	@echo "  make clean           Remove build artifacts"
-	@echo "  make docs            Generate documentation"
+	@echo "AWS Cost Governance Platform - Available Commands"
+	@echo "=================================================="
+	@echo "make install          - Install dependencies"
+	@echo "make test             - Run all tests"
+	@echo "make test-unit        - Run unit tests"
+	@echo "make test-integration - Run integration tests"
+	@echo "make coverage         - Generate coverage report"
+	@echo "make lint             - Run linting"
+	@echo "make format           - Format code with black"
+	@echo "make clean            - Clean cache and build files"
+	@echo "make build            - Build the project"
 
 install:
 	pip install -r requirements.txt
-
-install-dev: install
 	pip install -r requirements-dev.txt
 
 test:
-	pytest python/tests/ -v --tb=short
+	pytest python/tests/ -v
 
 test-unit:
-	pytest python/tests/unit/ -v --tb=short
+	pytest python/tests/unit/ -v -m "not integration"
 
-test-int:
-	pytest python/tests/integration/ -v --tb=short
+test-integration:
+	pytest python/tests/integration/ -v
 
-test-cov:
+coverage:
 	pytest python/tests/ --cov=python --cov-report=html --cov-report=term
 
 lint:
 	flake8 python/ --max-line-length=120
-	isort --check-only python/
-	black --check python/
+	pylint python/ --disable=missing-docstring
 
 format:
+	black python/ --line-length=120
 	isort python/
-	black python/
-
-format-check:
-	black --check python/
-
-validate:
-	cd terraform && terraform validate && terraform fmt -check
-
-plan:
-	cd terraform && terraform plan -out=tfplan
-
-deploy:
-	cd terraform && terraform apply tfplan
-
-destroy:
-	cd terraform && terraform destroy
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
-	rm -rf .pytest_cache htmlcov .coverage
-	rm -rf build dist *.egg-info
+	rm -rf .pytest_cache
+	rm -rf .coverage
+	rm -rf htmlcov/
+	rm -rf build/
+	rm -rf dist/
+	rm -rf *.egg-info
 
-docs:
-	mkdocs build
-	@echo "Documentation built in ./site directory"
+build: clean
+	python -m py_compile python/**/*.py

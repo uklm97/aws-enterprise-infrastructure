@@ -1,8 +1,12 @@
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
+
+# C extensions
 *.so
+
+# Distribution / packaging
 .Python
 build/
 develop-eggs/
@@ -23,7 +27,25 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# Virtual Environment
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Virtual environments
 venv/
 ENV/
 env/
@@ -37,57 +59,25 @@ venv.bak/
 *.swp
 *.swo
 *~
-.DS_Store
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.hypothesis/
+# OS
+.DS_Store
+Thumbs.db
 
 # Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
 .terraform.lock.hcl
-tfplan
-tfplan.json
-crash.log
-crash.*.log
-override.tf.json
-override.tf
-*_override.tf
-*_override.tf.json
-.terraformrc
-terraform.rc
+*.tfvars
 
 # AWS
 .aws/
-*.pem
-*.ppk
-
-# Logs
-*.log
-logs/
-
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# OS
-*.swp
-*.swo
-.DS_Store
-Thumbs.db
+aws-credentials
 
 # Project specific
-temp_lambda_package/
-*.zip
-cost_automation.zip
-*.csv
-*.xlsx
-
-# CI/CD
-.github/workflows/secrets/
+temp_repo/
+reports/
+.pytest_cache/
+*.log
+*.json
