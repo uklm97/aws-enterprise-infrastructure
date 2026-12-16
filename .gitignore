@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Python
 __pycache__/
 *.py[cod]
@@ -31,12 +32,36 @@ htmlcov/
 *.cover
 
 # IDE
+=======
+# Terraform files
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+
+# SSH keys
+ssh_key
+ssh_key.pub
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+>>>>>>> 28df03760b31987ebad425588826f2589bc9fed6
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
+<<<<<<< HEAD
 # OS
 .DS_Store
 Thumbs.db
@@ -48,10 +73,13 @@ Thumbs.db
 .terraform.lock.hcl
 *.tfplan
 
+=======
+>>>>>>> 28df03760b31987ebad425588826f2589bc9fed6
 # Logs
 *.log
 logs/
 
+<<<<<<< HEAD
 # Credentials
 .aws/
 *.pem
@@ -61,3 +89,8 @@ credentials.json
 .tmp/
 temp/
 *.tmp
+=======
+# Temporary files
+*.tmp
+*.temp
+>>>>>>> 28df03760b31987ebad425588826f2589bc9fed6
