@@ -1,0 +1,96 @@
+<<<<<<< HEAD
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+*.cover
+
+# IDE
+=======
+# Terraform files
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+
+# SSH keys
+ssh_key
+ssh_key.pub
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+>>>>>>> 28df03760b31987ebad425588826f2589bc9fed6
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+<<<<<<< HEAD
+# OS
+.DS_Store
+Thumbs.db
+
+# Project
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+*.tfplan
+
+=======
+>>>>>>> 28df03760b31987ebad425588826f2589bc9fed6
+# Logs
+*.log
+logs/
+
+<<<<<<< HEAD
+# Credentials
+.aws/
+*.pem
+credentials.json
+
+# Temporary
+.tmp/
+temp/
+*.tmp
+=======
+# Temporary files
+*.tmp
+*.temp
+>>>>>>> 28df03760b31987ebad425588826f2589bc9fed6
