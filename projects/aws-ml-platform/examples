@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Basic usage examples for AWS ML Platform"""
+
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../python'))
+
+from sagemaker.sagemaker_manager import SageMakerManager
+from experiments.experiment_manager import ExperimentManager
+from mlops.mlops_manager import MLOpsManager
+from ai_services.ai_services_manager import AIServicesManager
+
+
+def example_sagemaker():
+    """Example: SageMaker Manager Usage"""
+    print("\n=== SageMaker Manager Example ===")
+    
+    manager = SageMakerManager(region='us-east-1')
+    
+    # Get account ID
+    account_id = manager.get_account_id()
+    print(f"AWS Account ID: {account_id}")
+    
+    # List training jobs
+    training_jobs = manager.list_training_jobs(max_results=5)
+    print(f"Found {len(training_jobs)} training jobs")
+    
+    # List models
+    models = manager.list_models()
+    print(f"Found {len(models)} models")
+    
+    # List endpoints
+    endpoints = manager.list_endpoints()
+    print(f"Found {len(endpoints)} endpoints")
+    
+    # Create MLOps workflow
+    workflow = manager.create_mlops_workflow({
+        'name': 'example-pipeline',
+        'description': 'Example ML pipeline'
+    })
+    print(f"Created workflow: {workflow['name']} with {len(workflow['stages'])} stages")
+
+
+def example_experiments():
+    """Example: Experiment Manager Usage"""
+    print("\n=== Experiment Manager Example ===")
+    
+    exp_manager = ExperimentManager(region='us-east-1')
+    
+    # Create model comparison report
+    models = [
+        {'name': 'Random Forest', 'accuracy': 0.85, 'precision': 0.82, 'recall': 0.88},
+        {'name': 'XGBoost', 'accuracy': 0.87, 'precision': 0.85, 'recall': 0.89},
+        {'name': 'Neural Network', 'accuracy': 0.86, 'precision': 0.84, 'recall': 0.88}
+    ]
+    
+    report = exp_manager.create_model_comparison_report(models)
+    print(f"Model Comparison Report:")
+    print(f"  Total Models: {report['total_models']}")
+    print(f"  Metrics: {', '.join(report['comparison_metrics'])}")
+    
+    # Create A/B testing framework
+    ab_test = exp_manager.create_ab_testing_framework({
+        'name': 'model_ab_test',
+        'description': 'A/B test for production models'
+    })
+    print(f"A/B Test Framework: {ab_test['name']} - Status: {ab_test['status']}")
+
+
+def example_mlops():
+    """Example: MLOps Manager Usage"""
+    print("\n=== MLOps Manager Example ===")
+    
+    mlops = MLOpsManager(region='us-east-1')
+    
+    # Create ML workflow
+    workflow = mlops.create_ml_workflow({
+        'name': 'training-pipeline',
+        'description': 'Model training and deployment pipeline'
+    })
+    print(f"ML Workflow: {workflow['name']}")
+    print(f"Stages: {', '.join([s['name'] for s in workflow['stages']])}")
+    
+    # Create CI/CD pipeline
+    cicd = mlops.create_ci_cd_pipeline({
+        'name': 'ml-cicd-pipeline',
+        'description': 'CI/CD pipeline for ML models'
+    })
+    print(f"CI/CD Pipeline: {cicd['name']}")
+    print(f"Stages: {', '.join(cicd['stages'])}")
+    
+    # Create model versioning system
+    versioning = mlops.create_model_versioning_system({
+        'name': 'model-versioning',
+        'description': 'Semantic versioning for ML models'
+    })
+    print(f"Versioning: {versioning['name']} - Scheme: {versioning['versioning_scheme']}")
+
+
+def example_ai_services():
+    """Example: AI Services Manager Usage"""
+    print("\n=== AI Services Manager Example ===")
+    
+    ai_manager = AIServicesManager(region='us-east-1')
+    
+    # Note: These examples require valid AWS credentials and appropriate permissions
+    # Uncomment to use with actual AWS resources
+    
+    # Detect sentiment
+    # sentiment = ai_manager.detect_sentiment("I love this platform!")
+    # print(f"Sentiment Analysis: {sentiment}")
+    
+    # Detect entities
+    # entities = ai_manager.detect_entities("Apple Inc. is located in Cupertino, California")
+    # print(f"Detected {len(entities['Entities'])} entities")
+    
+    # Translate text
+    # translation = ai_manager.translate_text("Hello, world!", "en", "es")
+    # print(f"Translation: {translation.get('TranslatedText', 'N/A')}")
+    
+    print("AI Services Manager examples (require AWS credentials)")
+    print("Uncomment code to test with actual AWS resources")
+
+
+def main():
+    """Run all examples"""
+    print("AWS ML Platform - Usage Examples")
+    print("=" * 50)
+    
+    try:
+        example_sagemaker()
+    except Exception as e:
+        print(f"SageMaker example error: {e}")
+    
+    try:
+        example_experiments()
+    except Exception as e:
+        print(f"Experiments example error: {e}")
+    
+    try:
+        example_mlops()
+    except Exception as e:
+        print(f"MLOps example error: {e}")
+    
+    try:
+        example_ai_services()
+    except Exception as e:
+        print(f"AI Services example error: {e}")
+    
+    print("\n" + "=" * 50)
+    print("Examples completed!")
+
+
+if __name__ == "__main__":
+    main()

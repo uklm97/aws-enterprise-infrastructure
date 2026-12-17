@@ -1,0 +1,193 @@
+# Installation Guide
+
+## Prerequisites
+
+Before installing AWS ML Platform, ensure you have the following:
+
+1. **Python 3.8 or higher** - [Download Python](https://www.python.org/downloads/)
+2. **AWS Account** - [Create AWS Account](https://aws.amazon.com/free/)
+3. **AWS CLI** - [Install AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+4. **Git** - [Install Git](https://git-scm.com/downloads)
+5. **Terraform (Optional)** - For infrastructure as code deployment
+
+## Step-by-Step Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/uklm97/aws-enterprise-infrastructure.git
+cd aws-enterprise-infrastructure/projects/aws-ml-platform
+```
+
+### 2. Create Virtual Environment
+
+Create an isolated Python environment:
+
+```bash
+# Windows
+python -m venv venv
+venv\Scripts\activate
+
+# macOS/Linux
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+For development with testing tools:
+
+```bash
+pip install -r requirements.txt[dev]
+```
+
+### 4. Configure AWS Credentials
+
+Set up your AWS credentials:
+
+```bash
+aws configure
+```
+
+You'll be prompted for:
+- AWS Access Key ID
+- AWS Secret Access Key
+- Default region (e.g., us-east-1)
+- Default output format (json)
+
+Alternatively, set environment variables:
+
+```bash
+export AWS_ACCESS_KEY_ID=your_access_key
+export AWS_SECRET_ACCESS_KEY=your_secret_key
+export AWS_DEFAULT_REGION=us-east-1
+```
+
+### 5. Configure Environment Variables
+
+Create `.env` file from template:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your configuration:
+
+```env
+AWS_REGION=us-east-1
+PROJECT_NAME=aws-ml-platform
+ENVIRONMENT=dev
+```
+
+### 6. Verify Installation
+
+Test the installation:
+
+```bash
+# Run unit tests
+pytest tests/unit/ -v
+
+# Check AWS connectivity
+python -c "import boto3; print('boto3 version:', boto3.__version__)"
+
+# List SageMaker resources
+python -c "from python.sagemaker import SageMakerManager; m = SageMakerManager(); print('SageMaker Manager initialized')"
+```
+
+## Deployment
+
+### Option 1: Using Terraform
+
+```bash
+cd terraform
+
+# Initialize Terraform
+terraform init
+
+# Plan deployment
+terraform plan -out=tfplan
+
+# Apply configuration
+terraform apply tfplan
+```
+
+### Option 2: Manual AWS Console Setup
+
+Follow the AWS console documentation to manually create:
+1. SageMaker domain and user profiles
+2. S3 buckets for data and artifacts
+3. IAM roles and policies
+4. Lambda functions for automation
+5. CloudWatch dashboards
+
+## Verification
+
+Verify the installation is complete:
+
+```bash
+# 1. Check AWS access
+aws sts get-caller-identity
+
+# 2. List SageMaker resources
+aws sagemaker list-training-jobs --region us-east-1
+
+# 3. Run test script
+python examples/test_platform.py
+```
+
+## Next Steps
+
+1. Configure your ML experiments in `python/experiments/`
+2. Set up data pipelines in `python/data/`
+3. Create model training jobs
+4. Set up monitoring and alerts
+5. Configure deployment pipelines
+
+## Troubleshooting
+
+### Issue: ModuleNotFoundError
+
+**Solution:** Ensure virtual environment is activated and dependencies are installed:
+
+```bash
+source venv/bin/activate  # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
+```
+
+### Issue: AWS Credentials Not Found
+
+**Solution:** Configure AWS credentials:
+
+```bash
+aws configure
+# or set environment variables
+export AWS_ACCESS_KEY_ID=your_key
+export AWS_SECRET_ACCESS_KEY=your_secret
+```
+
+### Issue: Terraform State Lock
+
+**Solution:** Remove lock file and reinitialize:
+
+```bash
+cd terraform
+rm -rf .terraform/
+terraform init
+```
+
+## Support
+
+For additional help:
+- Check the main [README.md](../README.md)
+- Review AWS documentation
+- Open an issue on GitHub
+
+## References
+
+- [AWS SageMaker Documentation](https://docs.aws.amazon.com/sagemaker/)
+- [AWS Python SDK (boto3)](https://boto3.amazonaws.com/v1/documentation/)
+- [Terraform AWS Provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)

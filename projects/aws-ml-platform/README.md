@@ -12,50 +12,28 @@ A comprehensive machine learning platform built on AWS with MLOps, experiment tr
 - **Model Monitoring** - Data quality, model quality, bias, and explainability monitoring
 - **AI Services** - Integration with AWS AI services (Rekognition, Comprehend, Translate, etc.)
 - **Real-time & Batch Inference** - Scalable inference endpoints
-- **Hyperparameter Tuning** - Automated hyperparameter optimization
-- **Cost Optimization** - Spot training and cost-effective inference
-
-### ML Platform Architecture
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Data Sources  │───▶│  SageMaker      │───▶│  Model Registry │
-│   (S3, RDS)     │    │  (Training)     │    │  (Versioning)   │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                       │                       │
-         │                       ▼                       │
-         │              ┌─────────────────┐              │
-         │              │  Experiment     │              │
-         │              │  Tracking       │              │
-         │              └─────────────────┘              │
-         │                       │                       │
-         ▼                       ▼                       ▼
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│  Model          │    │  MLOps          │    │  Model          │
-│  Deployment     │    │  Automation     │    │  Monitoring     │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-```
 
 ## 📁 Project Structure
 
 ```
 aws-ml-platform/
-├── README.md                           # This documentation
-├── requirements.txt                    # Python dependencies
-├── python/                             # Python automation modules
+├── python/
 │   ├── sagemaker/
-│   │   └── sagemaker_manager.py       # SageMaker management and MLOps
+│   │   └── sagemaker_manager.py         # SageMaker management
+│   ├── experiments/
+│   │   └── experiment_manager.py        # Experiment tracking
 │   ├── ai_services/
-│   │   └── ai_services_manager.py     # AWS AI services integration
-│   ├── mlops/
-│   │   └── mlops_manager.py           # MLOps automation and workflows
-│   └── experiments/
-│       └── experiment_manager.py      # Experiment tracking and management
-├── terraform/                          # Terraform infrastructure
-│   ├── main.tf                        # Main Terraform configuration
-│   ├── variables.tf                   # Terraform variables
-│   └── outputs.tf                     # Terraform outputs
-└── scripts/                           # Deployment and utility scripts
-    └── deploy_ml_platform.sh          # Automated deployment script
+│   │   └── ai_services_manager.py       # AI services integration
+│   └── mlops/
+│       └── mlops_manager.py             # MLOps automation
+├── tests/
+│   ├── unit/                            # Unit tests
+│   └── integration/                     # Integration tests
+├── terraform/                           # Terraform IaC
+├── scripts/                             # Utility scripts
+├── requirements.txt                     # Python dependencies
+├── .env.example                         # Environment variables template
+└── README.md                            # This documentation
 ```
 
 ## 🚀 Quick Start
@@ -63,315 +41,148 @@ aws-ml-platform/
 ### Prerequisites
 1. **AWS Account** with appropriate permissions
 2. **AWS CLI** installed and configured
-3. **Terraform** (>= 1.0) installed
-4. **Python 3.8+** installed
-5. **jq** for JSON processing
+3. **Python 3.8+** installed
+4. **Git** installed
 
-### Option 1: Automated Deployment (Recommended)
+### Setup
+
+1. **Clone the repository**
 ```bash
-# Clone the repository
 git clone <repository-url>
 cd aws-ml-platform
-
-# Run the deployment script
-./scripts/deploy_ml_platform.sh --environment dev --region us-east-1
-
-# With specific configuration
-./scripts/deploy_ml_platform.sh \
-  --environment prod \
-  --region us-west-2 \
-  --framework tensorflow \
-  --instance-type ml.m5.xlarge \
-  --enable-domain \
-  --enable-monitoring \
-  --notification-email admin@company.com
 ```
 
-### Option 2: Manual Terraform Deployment
+2. **Create virtual environment**
 ```bash
-cd terraform
-
-# Initialize Terraform
-terraform init
-
-# Create terraform.tfvars
-cat > terraform.tfvars << EOF
-aws_region = "us-east-1"
-environment = "dev"
-project_name = "aws-ml-platform"
-model_framework = "tensorflow"
-instance_type = "ml.m5.large"
-notification_email = "admin@company.com"
-EOF
-
-# Plan and apply
-terraform plan
-terraform apply
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-## 🛠️ Features
-
-### SageMaker Integration
-- **Training Jobs** - Distributed training with built-in algorithms and custom containers
-- **Hyperparameter Tuning** - Automated hyperparameter optimization
-- **Model Registry** - Centralized model versioning and management
-- **Endpoints** - Real-time and batch inference endpoints
-- **Notebook Instances** - Jupyter notebooks for development
-- **Studio** - Integrated development environment
-
-### Experiment Tracking
-- **Experiment Management** - Organize and track ML experiments
-- **Trial Management** - Track individual training runs
-- **Metric Comparison** - Compare model performance across experiments
-- **Hyperparameter Analysis** - Analyze hyperparameter impact on performance
-- **Visualization** - Create charts and dashboards for experiment results
-
-### Model Management
-- **Model Registry** - Centralized model storage and versioning
-- **Model Lifecycle** - Automated model promotion and retirement
-- **Model Approval** - Workflow-based model approval process
-- **Model Metadata** - Rich metadata and lineage tracking
-- **Model Artifacts** - Store models, datasets, and code together
-
-### MLOps Automation
-- **CI/CD Pipelines** - Automated model training and deployment
-- **Workflow Orchestration** - Complex ML workflow management
-- **Automated Retraining** - Trigger retraining based on data drift
-- **Model Deployment** - Automated model deployment to endpoints
-- **Rollback Capabilities** - Quick rollback to previous model versions
-
-### Model Monitoring
-- **Data Quality Monitoring** - Monitor input data quality and drift
-- **Model Quality Monitoring** - Track model performance metrics
-- **Bias Monitoring** - Detect and monitor model bias
-- **Explainability** - Model interpretability and explainability
-- **Alerting** - Automated alerts for model performance issues
-
-### AI Services Integration
-- **Amazon Rekognition** - Computer vision and image analysis
-- **Amazon Comprehend** - Natural language processing
-- **Amazon Translate** - Text translation services
-- **Amazon Polly** - Text-to-speech synthesis
-- **Amazon Transcribe** - Speech-to-text conversion
-- **Amazon Textract** - Document text extraction
-- **Amazon Forecast** - Time series forecasting
-- **Amazon Personalize** - Recommendation systems
-
-### Cost Optimization
-- **Spot Training** - Use spot instances for cost-effective training
-- **Managed Spot Training** - SageMaker managed spot training
-- **Auto Scaling** - Automatic scaling based on demand
-- **Right-sizing** - Optimize instance types and counts
-- **Reserved Instances** - Long-term cost savings
-
-## 📊 Monitoring & Observability
-
-### CloudWatch Integration
-- **Custom Dashboards** - ML-specific monitoring dashboards
-- **Custom Metrics** - Track ML-specific metrics
-- **Alarms** - Automated alerting on performance issues
-- **Logs** - Centralized logging for ML workflows
-
-### Experiment Tracking
-- **Metric Tracking** - Track training and validation metrics
-- **Parameter Tracking** - Log hyperparameters and configurations
-- **Artifact Storage** - Store models, datasets, and visualizations
-- **Comparison Tools** - Compare experiments side by side
-
-### Model Monitoring
-- **Performance Metrics** - Accuracy, precision, recall, F1-score
-- **Data Drift Detection** - Monitor input data distribution changes
-- **Model Drift Detection** - Monitor model performance degradation
-- **Bias Detection** - Monitor for unfair bias in model predictions
-
-## 🔒 Security & Compliance
-
-### Access Control
-- **IAM Integration** - Role-based access control
-- **Resource Policies** - Fine-grained permissions
-- **Multi-Account Support** - Cross-account ML workflows
-- **Audit Logging** - Comprehensive audit trails
-
-### Data Protection
-- **Encryption** - Data encryption at rest and in transit
-- **Network Isolation** - VPC-based network isolation
-- **Data Privacy** - PII detection and protection
-- **Compliance** - SOC2, HIPAA, and other compliance support
-
-## 💰 Cost Optimization
-
-### Training Optimization
-- **Spot Instances** - Up to 90% savings on training costs
-- **Managed Spot Training** - SageMaker managed spot training
-- **Right-sizing** - Optimize instance types and counts
-- **Reserved Instances** - Long-term cost savings
-
-### Inference Optimization
-- **Auto Scaling** - Scale based on demand
-- **Multi-Model Endpoints** - Share endpoints across models
-- **Batch Inference** - Cost-effective batch processing
-- **Serverless Inference** - Pay-per-request pricing
-
-## 🔧 Configuration Options
-
-### Environment Variables
+3. **Install dependencies**
 ```bash
-# AWS Configuration
-export AWS_REGION=us-east-1
-export AWS_PROFILE=default
-
-# ML Platform Configuration
-export ENVIRONMENT=dev
-export PROJECT_NAME=aws-ml-platform
-export MODEL_FRAMEWORK=tensorflow
-export INSTANCE_TYPE=ml.m5.large
-
-# Notification Configuration
-export NOTIFICATION_EMAIL=admin@company.com
+pip install -r requirements.txt
 ```
 
-### Terraform Variables
-```hcl
-# Core settings
-aws_region = "us-east-1"
-environment = "dev"
-project_name = "aws-ml-platform"
+4. **Configure environment**
+```bash
+cp .env.example .env
+# Edit .env with your AWS configuration
+```
 
-# Model configuration
-model_framework = "tensorflow"
-model_version = "2.13.0"
-python_version = "3.9"
-
-# Instance configuration
-instance_type = "ml.m5.large"
-initial_instance_count = 1
-
-# Feature flags
-enable_mlops = true
-enable_experiment_tracking = true
-enable_model_monitoring = true
-enable_hyperparameter_tuning = true
+5. **Run tests**
+```bash
+pytest tests/ -v
 ```
 
 ## 🧪 Testing
 
 ### Unit Tests
 ```bash
-cd python
-python -m pytest tests/unit/ -v
+pytest tests/unit/ -v
 ```
 
-### Integration Tests
+### Integration Tests (requires AWS credentials)
 ```bash
-cd python
-python -m pytest tests/integration/ -v
+pytest tests/integration/ -v
 ```
 
-### ML Pipeline Tests
+### Code Coverage
 ```bash
-# Test SageMaker integration
-python scripts/test_sagemaker_integration.py
-
-# Test experiment tracking
-python scripts/test_experiment_tracking.py
-
-# Test model monitoring
-python scripts/test_model_monitoring.py
+pytest --cov=python tests/
 ```
 
-## 📈 Performance Optimization
+## 📚 Usage
 
-### Training Performance
-- **Distributed Training** - Multi-GPU and multi-node training
-- **Data Parallelism** - Parallel data processing
-- **Model Parallelism** - Large model training
-- **Mixed Precision** - FP16 training for faster convergence
+### Initialize SageMaker Manager
+```python
+from python.sagemaker import SageMakerManager
 
-### Inference Performance
-- **Model Optimization** - Quantization and pruning
-- **Batch Processing** - Efficient batch inference
-- **Caching** - Response caching for repeated requests
-- **Load Balancing** - Distribute load across instances
+manager = SageMakerManager(region='us-east-1')
+account_id = manager.get_account_id()
+print(f"AWS Account: {account_id}")
+```
+
+### Track Experiments
+```python
+from python.experiments import ExperimentManager
+
+exp_manager = ExperimentManager()
+report = exp_manager.create_model_comparison_report([
+    {'name': 'Model1', 'accuracy': 0.85},
+    {'name': 'Model2', 'accuracy': 0.87}
+])
+```
+
+### MLOps Workflows
+```python
+from python.mlops import MLOpsManager
+
+mlops = MLOpsManager()
+workflow = mlops.create_ml_workflow({
+    'name': 'my-pipeline',
+    'description': 'Complete ML pipeline'
+})
+```
+
+### AI Services
+```python
+from python.ai_services import AIServicesManager
+
+ai_manager = AIServicesManager()
+sentiment = ai_manager.detect_sentiment("I love this platform!")
+print(f"Sentiment: {sentiment}")
+```
+
+## 🔧 Configuration
+
+Create a `.env` file based on `.env.example`:
+
+```env
+AWS_REGION=us-east-1
+PROJECT_NAME=aws-ml-platform
+ENVIRONMENT=dev
+SAGEMAKER_INSTANCE_TYPE=ml.m5.large
+```
+
+## 📊 Monitoring
+
+The platform provides comprehensive monitoring through:
+- **CloudWatch Dashboards** - Real-time performance metrics
+- **SageMaker Experiments** - Experiment tracking and comparison
+- **Model Monitoring** - Drift detection and quality monitoring
 
 ## 🚨 Troubleshooting
 
 ### Common Issues
 
-1. **SageMaker Endpoint Issues**
-   ```bash
-   # Check endpoint status
-   aws sagemaker describe-endpoint --endpoint-name <endpoint-name>
-   
-   # Check endpoint configuration
-   aws sagemaker describe-endpoint-config --endpoint-config-name <config-name>
-   ```
-
-2. **Training Job Failures**
-   ```bash
-   # Check training job status
-   aws sagemaker describe-training-job --training-job-name <job-name>
-   
-   # Check CloudWatch logs
-   aws logs describe-log-groups --log-group-name-prefix /aws/sagemaker/TrainingJobs
-   ```
-
-3. **Model Registry Issues**
-   ```bash
-   # List model packages
-   aws sagemaker list-model-packages --model-package-group-name <group-name>
-   
-   # Check model package details
-   aws sagemaker describe-model-package --model-package-name <package-name>
-   ```
-
-### Debugging Commands
+**1. AWS Authentication Error**
 ```bash
-# Check SageMaker resources
-aws sagemaker list-training-jobs
-aws sagemaker list-models
-aws sagemaker list-endpoints
-
-# Check CloudWatch metrics
-aws cloudwatch get-metric-statistics \
-  --namespace AWS/SageMaker \
-  --metric-name TrainingJobStatus \
-  --start-time 2023-01-01T00:00:00Z \
-  --end-time 2023-01-02T00:00:00Z \
-  --period 3600 \
-  --statistics Sum
-
-# Check S3 bucket contents
-aws s3 ls s3://your-ml-bucket/
+# Configure AWS credentials
+aws configure
 ```
 
-## 📚 Documentation
+**2. Missing Dependencies**
+```bash
+pip install -r requirements.txt --upgrade
+```
 
-### API Documentation
-- **SageMaker API** - AWS SageMaker service integration
-- **AI Services API** - AWS AI services integration
-- **Experiment Tracking API** - Experiment management
-- **Model Registry API** - Model lifecycle management
-
-### Architecture Documentation
-- **System Design** - Detailed architecture diagrams
-- **Data Flow** - ML data flow documentation
-- **Security Model** - Security architecture and controls
-- **Integration Guide** - Third-party integrations
-
-### Operations Documentation
-- **Deployment Guide** - Step-by-step deployment instructions
-- **Configuration Guide** - Configuration options and settings
-- **Monitoring Guide** - Monitoring setup and configuration
-- **Troubleshooting Guide** - Common issues and solutions
+**3. Terraform State Issues**
+```bash
+# Reconfigure Terraform backend
+cd terraform
+terraform init
+```
 
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
+5. Run all tests (`pytest tests/ -v`)
+6. Commit your changes (`git commit -m 'Add amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
 
 ## 📄 License
 
@@ -380,22 +191,16 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## 🆘 Support
 
 For support and questions:
-
-- **Documentation** - Check the comprehensive documentation
+- **Documentation** - Check the docs directory
 - **Issues** - Open an issue on GitHub
 - **Discussions** - Use GitHub Discussions for questions
-- **Email** - Contact the development team
 
 ## 🔄 Changelog
 
 ### Version 1.0.0
 - Initial release with complete ML platform
-- SageMaker integration with training and deployment
+- SageMaker integration
 - Experiment tracking and model management
-- MLOps automation and workflows
-- Model monitoring and alerting
+- MLOps automation
 - AI services integration
-- Cost optimization features
-- Security and compliance support
-- Terraform infrastructure
-- Comprehensive documentation
+- Comprehensive testing
