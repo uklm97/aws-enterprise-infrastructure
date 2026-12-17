@@ -13,6 +13,26 @@ A comprehensive machine learning platform built on AWS with MLOps, experiment tr
 - **AI Services** - Integration with AWS AI services (Rekognition, Comprehend, Translate, etc.)
 - **Real-time & Batch Inference** - Scalable inference endpoints
 
+### ML Platform Architecture
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Data Sources  │───▶│  SageMaker      │───▶│  Model Registry │
+│   (S3, RDS)     │    │  (Training)     │    │  (Versioning)   │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         │                       ▼                       │
+         │              ┌─────────────────┐              │
+         │              │  Experiment     │              │
+         │              │  Tracking       │              │
+         │              └─────────────────┘              │
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│  Model          │    │  MLOps          │    │  Model          │
+│  Deployment     │    │  Automation     │    │  Monitoring     │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
 ## 📁 Project Structure
 
 ```
