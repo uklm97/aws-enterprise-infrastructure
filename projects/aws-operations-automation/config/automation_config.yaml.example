@@ -1,0 +1,128 @@
+####################################
+# AWS Operations Automation Config #
+####################################
+
+# AWS Configuration
+aws_region: us-east-1
+aws_profile: default  # AWS CLI profile to use
+
+# Schedule Configuration
+schedules:
+  business_hours:
+    # Start instances at 8 AM
+    start_time: "08:00"
+    # Stop instances at 6 PM
+    stop_time: "18:00"
+    # Timezone (UTC, EST, PST, etc.)
+    timezone: "UTC"
+  
+  # Stop instances on weekends
+  weekend_shutdown: true
+  
+  # Stop instances on holidays
+  holiday_shutdown: true
+  
+  # Holidays in YYYY-MM-DD format
+  holidays:
+    - "2024-12-25"  # Christmas
+    - "2024-01-01"  # New Year
+  
+  # Time to check for holidays
+  holiday_check_time: "08:00"
+
+# Instance Tagging
+instance_tags:
+  # Tag to identify instances to start
+  start_tag: "AutoStart"
+  # Tag to identify instances to stop
+  stop_tag: "AutoStop"
+  # Environment tag to filter by
+  environment_tag: "Environment"
+  # Cost allocation tag
+  cost_tag: "CostCenter"
+
+# Notifications
+notifications:
+  # Email for notifications
+  email: "admin@company.com"
+  # SNS topic for alerts
+  sns_topic: "aws-operations-alerts"
+  # Send email notifications
+  enable_email: true
+  # Send Slack notifications
+  enable_slack: false
+  # Slack webhook URL (if enabled)
+  slack_webhook: ""
+
+# Backup Configuration
+backups:
+  # Enable automatic snapshots
+  enabled: true
+  # Retention period in days
+  retention_days: 30
+  # Schedule for daily snapshots
+  schedule_time: "02:00"
+  # Number of weekly backups to keep
+  weekly_backups: 4
+  # Number of monthly backups to keep
+  monthly_backups: 12
+
+# Cost Tracking
+cost_tracking:
+  # Enable cost tracking
+  enabled: true
+  # Hourly cost per instance ($)
+  hourly_cost: 0.10
+  # Currency for reports
+  currency: "USD"
+  # Cost threshold for alerts ($)
+  cost_threshold: 1000.0
+  # Check interval (minutes)
+  check_interval: 60
+
+# Resource Cleanup
+cleanup:
+  # Enable unused resource cleanup
+  enabled: false
+  # Minimum age for cleanup in days
+  min_age_days: 90
+  # Dry-run mode (don't actually delete)
+  dry_run: true
+  # Resources to cleanup
+  resources:
+    unattached_volumes: true
+    old_snapshots: true
+    unused_security_groups: false
+
+# Logging
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  # Log file location
+  log_file: "logs/automation.log"
+  # Keep logs for N days
+  retention_days: 30
+  # Print to console
+  console: true
+
+# Lambda Configuration
+lambda:
+  # Lambda function timeout (seconds)
+  timeout: 300
+  # Lambda memory allocation (MB)
+  memory: 256
+  # Lambda environment
+  environment: "production"
+
+# Advanced Settings
+advanced:
+  # Retry failed operations
+  enable_retry: true
+  # Number of retry attempts
+  retry_attempts: 3
+  # Delay between retries (seconds)
+  retry_delay: 2
+  # Connection timeout (seconds)
+  connection_timeout: 30
+  # Batch size for operations
+  batch_size: 50
