@@ -1,0 +1,40 @@
+---
+# AWS Server Hardening - Linux Hardening Playbook
+- name: Linux Server Hardening
+  hosts: linux_servers
+  become: yes
+  tasks:
+    - name: SSH - Disable root login
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: restart sshd
+      
+    - name: SSH - Disable password auth
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+      notify: restart sshd
+      
+    - name: Kernel - Enable ASLR
+      lineinfile:
+        path: /etc/sysctl.conf
+        regexp: '^kernel.randomize_va_space'
+        line: 'kernel.randomize_va_space = 2'
+      notify: sysctl
+      
+    - name: File permissions - Secure shadow
+      file:
+        path: /etc/shadow
+        mode: '0640'
+        
+  handlers:
+    - name: restart sshd
+      systemd:
+        name: sshd
+        state: restarted
+        
+    - name: sysctl
+      shell: sysctl -p

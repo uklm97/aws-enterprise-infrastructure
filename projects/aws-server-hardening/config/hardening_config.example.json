@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "aws": {
+    "region": "us-east-1",
+    "assume_role": false,
+    "role_arn": "",
+    "profile": "default"
+  },
+  "linux": {
+    "enabled": true,
+    "cis_benchmark": "2.0.0",
+    "cis_level": 2,
+    "enforce_hardening": false,
+    "checks": [
+      "ssh_hardening",
+      "firewall_rules",
+      "file_permissions",
+      "user_management",
+      "kernel_parameters",
+      "audit_logging"
+    ]
+  },
+  "windows": {
+    "enabled": true,
+    "enforce_hardening": false,
+    "checks": [
+      "registry_hardening",
+      "group_policy",
+      "user_accounts",
+      "firewall_config",
+      "windows_defender"
+    ]
+  },
+  "compliance": {
+    "standards": [
+      "cis",
+      "stig"
+    ],
+    "report_format": "json",
+    "report_location": "s3://bucket/reports",
+    "auto_remediation": false,
+    "notify_on_failure": true,
+    "notification_email": "security@company.com"
+  },
+  "monitoring": {
+    "enabled": true,
+    "log_level": "INFO",
+    "log_group": "/aws/hardening/aws-hardening",
+    "collect_metrics": true,
+    "metrics_namespace": "AWS/Hardening",
+    "export_to_s3": true,
+    "export_to_cloudwatch": true
+  },
+  "terraform": {
+    "enable_kms_encryption": true,
+    "log_retention_days": 90,
+    "environment": "prod"
+  }
+}
