@@ -1,0 +1,89 @@
+---
+# Device Configuration Template
+# This file defines the default configuration for IoT devices
+
+device:
+  # Device identification
+  device_id: device-001
+  device_name: "Edge Device 1"
+  device_type: "sensor-node"
+  
+  # Device metadata
+  location: "warehouse-1"
+  firmware_version: "1.0.0"
+  hardware_version: "2.1"
+  
+  # Communication settings
+  mqtt:
+    broker_endpoint: "${IOT_ENDPOINT}"
+    port: 8883
+    protocol: "mqtt"
+    keep_alive: 60
+    reconnect_interval: 5
+    max_retries: 3
+  
+  # Data transmission settings
+  telemetry:
+    interval_seconds: 30
+    batch_enabled: true
+    batch_size: 10
+    compression_enabled: true
+    
+  # Topics
+  topics:
+    publish:
+      telemetry: "devices/${device_id}/telemetry"
+      status: "devices/${device_id}/status"
+      errors: "devices/${device_id}/errors"
+    subscribe:
+      commands: "devices/${device_id}/commands"
+      config: "devices/${device_id}/config"
+      
+  # Edge processing
+  edge_processing:
+    enabled: true
+    local_analytics: true
+    cache_enabled: true
+    cache_duration_seconds: 300
+    
+  # Security settings
+  security:
+    tls_enabled: true
+    verify_server_cert: true
+    certificate_path: "/etc/iot-certs/certificate.pem"
+    private_key_path: "/etc/iot-certs/private.key"
+    root_ca_path: "/etc/iot-certs/root-ca.crt"
+    
+  # Logging
+  logging:
+    level: "INFO"
+    file_path: "/var/log/iot-device.log"
+    max_file_size: 10485760  # 10MB
+    backup_count: 5
+    
+  # Health check
+  health_check:
+    enabled: true
+    interval_seconds: 300
+    timeout_seconds: 10
+
+# Platform settings
+platform:
+  region: "us-east-1"
+  environment: "production"
+  enable_analytics: true
+  enable_monitoring: true
+  
+# Feature flags
+features:
+  ota_updates: true
+  fleet_management: true
+  edge_analytics: true
+  remote_diagnostics: true
+  
+# Advanced settings
+advanced:
+  network_optimization: true
+  bandwidth_throttling: false
+  offline_mode: true
+  offline_storage_size_mb: 100

@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ConnectToAWSIoT",
+      "Effect": "Allow",
+      "Action": [
+        "iot:Connect"
+      ],
+      "Resource": [
+        "arn:aws:iot:*:*:client/${iot:Connection.Thing.ThingName}"
+      ]
+    },
+    {
+      "Sid": "PublishToDeviceTopic",
+      "Effect": "Allow",
+      "Action": [
+        "iot:Publish"
+      ],
+      "Resource": [
+        "arn:aws:iot:*:*:topicfilter/devices/${iot:Connection.Thing.ThingName}/*"
+      ]
+    },
+    {
+      "Sid": "SubscribeToDeviceTopic",
+      "Effect": "Allow",
+      "Action": [
+        "iot:Subscribe"
+      ],
+      "Resource": [
+        "arn:aws:iot:*:*:topicfilter/devices/${iot:Connection.Thing.ThingName}/*"
+      ]
+    },
+    {
+      "Sid": "ReceiveMessagesFromDeviceTopic",
+      "Effect": "Allow",
+      "Action": [
+        "iot:Receive"
+      ],
+      "Resource": [
+        "arn:aws:iot:*:*:topic/devices/${iot:Connection.Thing.ThingName}/*"
+      ]
+    },
+    {
+      "Sid": "AccessShadow",
+      "Effect": "Allow",
+      "Action": [
+        "iot:UpdateThingShadow",
+        "iot:GetThingShadow"
+      ],
+      "Resource": [
+        "arn:aws:iot:*:*:thing/${iot:Connection.Thing.ThingName}"
+      ]
+    }
+  ]
+}
