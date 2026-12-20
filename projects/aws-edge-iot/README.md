@@ -1,279 +1,204 @@
-# AWS Enterprise IoT Platform
+# AWS Edge IoT Platform
 
-A production-ready, enterprise-grade IoT platform built on AWS for massive scale (1000+ devices) with real-time data processing, automated device management, and comprehensive monitoring.
+A production-ready IoT platform for connecting, provisioning, and managing edge devices at scale.
 
-## Project Overview
+## What Does This Do?
 
-This platform provides:
-- Real-time device communication via MQTT over TLS 1.2+
-- Automatic device provisioning with X.509 certificates
-- Scalable message processing with AWS Kinesis
-- Data analytics with AWS IoT Analytics
-- Automated firmware updates (OTA) for fleet management
-- CloudWatch integration for 24/7 monitoring
-- Edge computing with CloudFront and Lambda@Edge
-- Infrastructure as Code (Terraform) for reproducible deployments
+- **Connects Devices** - 100+ sensors, trackers, monitors send data to AWS
+- **Receives Data** - Devices send readings (temperature, GPS, metrics)
+- **Processes Data** - AWS automatically processes, stores, analyzes
+- **Monitors** - Real-time dashboards show device status
+- **Sends Alerts** - Instant notifications when issues occur
+- **Updates Devices** - Push firmware updates to all devices at once
+- **Stores History** - Keep all data forever for analysis
 
----
+## Real Example
 
-## System Architecture
-
+Temperature sensor in warehouse sends data:
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                       AWS Cloud (us-east-1)                     │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  Devices (1000+)      ───MQTT/TLS 1.2+───►  AWS IoT Core      │
-│  • Sensors                                   • Device Registry  │
-│  • Trackers                                  • Message Broker   │
-│  • Equipment                                 • Rules Engine     │
-│                                                     │            │
-│                              ┌──────────────────────┼──────────┐ │
-│                              ▼                      ▼          ▼ │
-│                        ┌──────────┐         ┌──────────┐  ┌────────┐
-│                        │Kinesis   │         │DynamoDB  │  │S3      │
-│                        │Streams   │         │  Store   │  │Archive │
-│                        └──────────┘         └──────────┘  └────────┘
-│                              │
-│                              ▼
-│                      ┌──────────────────────┐
-│                      │IoT Analytics Pipeline│
-│                      │ • Ingest → Clean     │
-│                      │ • Store → Analyze    │
-│                      └──────────────────────┘
-│                              │
-│                              ▼
-│                      ┌──────────────────────┐
-│                      │CloudWatch Dashboard  │
-│                      │ • Metrics & Alarms   │
-│                      │ • Logs & Events      │
-│                      └──────────────────────┘
-│
-└─────────────────────────────────────────────────────────────────┘
+Device: "It's 25°C in Warehouse A"
+  ↓
+AWS: Receives data securely
+  ↓
+Checks: "Temperature normal? YES"
+  ↓
+You see: Dashboard shows "Warehouse A: 25°C ✓"
+  ↓
+History: Data saved for trends and analysis
 ```
 
----
+## How It Works
 
-## AWS Services Used
+```
+Devices (100+)         AWS IoT Cloud          You See
+──────────────         ─────────────          ─────────
+Sensor #1  ────┐
+Sensor #2  ────┤      IoT Core        Kinesis    Dashboard
+Sensor #3  ────┼─────(Hub/Security)   DynamoDB   Real-time
+...            │                      CloudWatch  Alerts
+Sensor #N  ────┘                      S3         History
+           MQTT/TLS                   Analyze
+```
 
-| Service | Purpose | Key Features |
-|---------|---------|--------------|
-| **IoT Core** | Device communication hub | MQTT broker, device management, rules engine |
-| **Kinesis Streams** | Real-time data processing | Low-latency, scalable, 24-hour retention |
-| **DynamoDB** | NoSQL state storage | Millisecond latency, auto-scaling |
-| **S3** | Long-term archival | Unlimited storage, lifecycle policies |
-| **IoT Analytics** | Advanced analytics | Pipelines, data processing, ML integration |
-| **CloudWatch** | Monitoring & alerting | Metrics, dashboards, alarms, logs |
-| **Lambda** | Serverless compute | Event-driven, auto-scaling |
-| **SNS** | Notifications | Email, SMS, webhooks |
-| **CloudFront** | CDN & edge computing | Low-latency, DDoS protection |
-| **IAM** | Access management | Fine-grained permissions |
-| **CloudTrail** | Audit logging | Compliance, activity tracking |
-| **KMS** | Key management | Encryption, rotation |
+## Code That Exists
 
----
+### Python SDK (python/ folder)
+- `iot_client.py` - Connect devices, send messages
+- `device_provisioning.py` - Register new devices, generate certificates
+- `fleet_manager.py` - Monitor all devices
+- `analytics.py` - Analyze data
+- `tests.py` - Verify everything works
+
+### Infrastructure (terraform/ folder)
+- `main.tf` - Creates AWS resources (IoT Core, Kinesis, DynamoDB, etc)
+- `variables.tf` - Configuration settings
+- `terraform.tfvars` - Your custom values
+
+### Scripts (scripts/ folder)
+- `deploy.sh` - Deploy everything
+- `provision_devices.py` - Add new devices
+- `monitor_fleet.py` - Monitor devices
+
+### Device Management (device-management/ folder)
+- `device_registry.py` - Register/manage devices
+- `ota_updates.py` - Update firmware on all devices
+
+### Configuration (config/ folder)
+- `device_config.yaml` - Device settings
+- `iot_policy.json` - Security rules
+
+## How to Use It
+
+### 1. Install & Configure
+
+```bash
+pip install -r requirements.txt
+aws configure
+```
+
+### 2. Deploy Infrastructure
+
+```bash
+cd terraform
+terraform init
+terraform apply
+```
+
+### 3. Register Your First Device
+
+```bash
+python scripts/provision_devices.py --device-id sensor-001
+```
+
+### 4. Send Test Data
+
+```bash
+python -c "
+from python.iot_client import IoTCoreClient
+client = IoTCoreClient()
+client.publish_message(
+    topic='devices/sensor-001/temperature',
+    payload={'temperature': 25.5}
+)
+print('Data sent!')
+"
+```
+
+## How to Test It
+
+```bash
+# Check infrastructure
+aws iot describe-endpoint
+
+# List devices
+aws iot list-things
+
+# Monitor logs
+aws logs tail /aws/iot/aws-edge-iot --follow
+
+# Run tests
+pytest python/tests.py -v
+```
+
+## How to Check It Works
+
+**Method 1: AWS Console**
+- Go to: https://console.aws.amazon.com/iotcore
+- Click "Manage" → "All Devices"
+- Should see your device listed
+
+**Method 2: Command Line**
+```bash
+aws iot list-things
+aws iot describe-thing --thing-name sensor-001
+```
+
+**Method 3: Monitor Script**
+```bash
+python scripts/monitor_fleet.py
+```
+
+**Method 4: Check Data**
+```bash
+aws dynamodb scan --table-name aws-edge-iot-devices
+```
+
+## Real Data Flow
+
+```
+Device → (TLS encrypted) → IoT Core
+                            ↓
+                     Verify certificate
+                            ↓
+                     Process rules
+                            ↓
+              ┌─────────────┼─────────────┐
+              ↓             ↓             ↓
+           Kinesis      DynamoDB         S3
+           (real-time)  (latest data)    (archive)
+                            ↓
+                       Your Dashboard
+```
+
+## Scaling
+
+| Scale | Devices | Time | Cost |
+|-------|---------|------|------|
+| Small | 1-10 | 1 hour | $5-10/mo |
+| Medium | 10-100 | 2-4 hrs | $50-100/mo |
+| Large | 100-1000 | 1-2 days | $200-500/mo |
+| Enterprise | 1000+ | 1-2 wks | $1000+/mo |
+
+Supports **1,000,000+ concurrent device connections**.
+
+## Security
+
+- X.509 Certificates (unique per device)
+- TLS 1.2+ encryption
+- IAM policies (fine-grained access)
+- CloudTrail logging (audit trail)
+- Automatic certificate rotation
+- Private VPC endpoints available
 
 ## Project Structure
 
 ```
 aws-edge-iot/
-├── README.md                     # Project overview & architecture
-├── ARCHITECTURE.md               # Detailed technical architecture
-├── DIAGRAMS.md                   # System diagrams
-│
-├── terraform/                    # Infrastructure as Code
-│   ├── main.tf                  # AWS resources (IoT Core, Kinesis, etc)
-│   ├── variables.tf             # Variable definitions
-│   ├── outputs.tf               # Terraform outputs
-│   └── terraform.tfvars         # Environment configuration
-│
-├── python/                       # Python SDK & Applications
-│   ├── iot_client.py            # IoT Core client
-│   ├── device_provisioning.py   # Device registration
-│   ├── fleet_manager.py         # Fleet monitoring
-│   ├── analytics.py             # Data analytics
-│   └── tests.py                 # Unit tests (30+ test cases)
-│
-├── device-management/            # Device Operations
-│   ├── device_registry.py       # Lifecycle management
-│   └── ota_updates.py           # Firmware updates
-│
-├── edge-functions/               # Edge Computing
-│   ├── cloudfront_function.js   # CloudFront processing
-│   └── lambda_edge_handler.py   # Lambda@Edge handlers
-│
-├── config/                       # Configuration
-│   ├── device_config.yaml       # Device templates
-│   └── iot_policy.json          # Security policies
-│
-├── scripts/                      # Deployment Scripts
-│   ├── deploy.sh                # Automated deployment
-│   ├── provision_devices.py     # Device provisioning CLI
-│   └── monitor_fleet.py         # Fleet monitoring tool
-│
-└── requirements.txt             # Python dependencies
+├─ python/           (SDK & applications)
+├─ terraform/        (AWS infrastructure)
+├─ scripts/          (Deployment tools)
+├─ device-management/(Device operations)
+├─ edge-functions/   (Edge computing)
+├─ config/           (Configuration)
+└─ requirements.txt  (Dependencies)
 ```
 
----
-
-## Key Capabilities
-
-### Device Provisioning & Management
-- Automatic X.509 certificate generation
-- Device registry with metadata tracking
-- Batch device provisioning (100s simultaneously)
-- Device shadow service for state sync
-- Lifecycle management (register → activate → retire)
-
-### Real-Time Data Processing
-- MQTT pub/sub messaging (low-latency)
-- IoT Rules Engine with SQL filtering
-- Kinesis Streams for analytics
-- Auto-scaling stream processing
-- Conditional routing & transformations
-
-### Data Persistence & Analytics
-- DynamoDB for millisecond-latency access
-- S3 archival for unlimited storage
-- IoT Analytics pipelines
-- Custom SQL queries
-- ML model integration
-
-### Fleet Management & OTA Updates
-- Automated firmware updates to 1000+ devices
-- Atomic operations (all-or-nothing)
-- Rollback capabilities
-- Delta updates (bandwidth optimization)
-- Scheduled rollouts
-
-### Monitoring & Alerting
-- CloudWatch integration
-- Custom metrics & dashboards
-- Real-time anomaly detection
-- SNS alerts (email, SMS, webhooks)
-- Health checks & diagnostics
-
-### Security
-- X.509 certificate authentication
-- TLS 1.2+ encryption (in-transit)
-- AES-256 encryption (at-rest)
-- IAM fine-grained access control
-- VPC endpoints for private connectivity
-- CloudTrail audit logging
-- Compliance-ready (HIPAA, PCI-DSS, ISO 27001)
-
----
-
-## Performance Specifications
-
-| Metric | Specification |
-|--------|---------------|
-| **Device Connections** | 1,000,000+ concurrent |
-| **Message Throughput** | 100,000+ messages/second |
-| **Connection Latency** | < 1 second |
-| **Message Latency** | 10-100ms (p50-p99) |
-| **Device Registry** | Unlimited devices |
-| **Data Retention** | Configurable (24hrs to unlimited) |
-| **Availability SLA** | 99.9% (43 min/month max downtime) |
-
----
-
-## Deployment
-
-```bash
-# Prerequisites
-AWS Account with IAM permissions
-Terraform >= 1.0
-Python 3.8+
-AWS CLI v2
-
-# Quick Start
-git clone https://github.com/uklm97/aws-enterprise-infrastructure.git
-cd aws-enterprise-infrastructure/projects/aws-edge-iot
-pip install -r requirements.txt
-aws configure
-
-# Deploy Infrastructure
-cd terraform
-terraform init
-terraform plan
-terraform apply
-
-# Provision Devices
-cd ..
-python3 scripts/provision_devices.py \
-  --device-id sensor-001 \
-  --device-type temperature-sensor
-
-# Monitor Fleet
-python3 scripts/monitor_fleet.py
-```
-
----
-
-## Security Compliance
-
-- ✅ HIPAA - Healthcare compliance
-- ✅ PCI-DSS - Payment card standards
-- ✅ ISO 27001 - Information security
-- ✅ SOC 2 Type II - Security & availability
-- ✅ GDPR - European data protection
-- ✅ CCPA - California privacy
-- ✅ FedRAMP - Federal compliance
-
----
-
-## Scalability
-
-```
-Scale Tier     Devices    Message Rate    Data/Month     Est. Cost/Month
-─────────────────────────────────────────────────────────────────────────
-Starter        1-10       100/min         ~100MB         $5-10
-Growth         10-100     1K/min          ~1GB           $20-50
-Production     100-1000   10K/min         ~10GB          $75-250
-Enterprise     1000+      100K+/min       ~100GB+        $500-2000+
-```
-
----
-
-## Documentation
-
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** - Detailed technical architecture
-- **[DIAGRAMS.md](DIAGRAMS.md)** - Visual system diagrams
-- **[terraform/](terraform/)** - Infrastructure code
-- **[python/](python/)** - SDK with inline documentation
-
----
-
-## Use Cases
-
-- **Smart Warehouses** - Temperature/humidity monitoring, inventory tracking
-- **Manufacturing** - Equipment monitoring, predictive maintenance
-- **Fleet Management** - GPS tracking, vehicle diagnostics
-- **Healthcare** - Device monitoring, medication tracking
-- **Energy & Utilities** - Meter reading, grid monitoring
-- **Smart Cities** - Air quality, waste management, traffic
-
----
-
-## GitHub Repository
+## GitHub
 
 https://github.com/uklm97/aws-enterprise-infrastructure/tree/main/projects/aws-edge-iot
 
----
-
-## Support
-
-- **Issues** - GitHub Issues
-- **Documentation** - See ARCHITECTURE.md and DIAGRAMS.md
-- **AWS IoT Docs** - https://docs.aws.amazon.com/iot/
+**All code is public and free to use.**
 
 ---
 
-## License
-
-MIT License
-
----
-
-**Production-grade IoT platform. Ready for enterprise deployment at scale.**
+## Next: Read IMPLEMENTATION.md for detailed step-by-step guide
