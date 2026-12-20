@@ -1,5 +1,5 @@
-"""Orchestrator module for RAG Platform"""
+"""Financial RAG Orchestrator"""
 
-from .rag_orchestrator import RAGOrchestrator
+from .financial_rag import FinancialRAGOrchestrator
 
-__all__ = ["RAGOrchestrator"]
+__all__ = ["FinancialRAGOrchestrator"]

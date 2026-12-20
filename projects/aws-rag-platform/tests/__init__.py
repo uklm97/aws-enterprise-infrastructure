@@ -1,1 +1,1 @@
-"""Tests for AWS RAG Platform"""
+"""Tests for Financial RAG Platform"""

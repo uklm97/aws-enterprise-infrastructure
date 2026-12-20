@@ -1,1 +1,1 @@
-"""Unit tests for AWS RAG Platform"""
+"""Unit tests"""
