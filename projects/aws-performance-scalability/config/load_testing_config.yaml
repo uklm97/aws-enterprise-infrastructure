@@ -1,0 +1,63 @@
+---
+# Load Testing Configuration
+
+# General Settings
+general:
+  endpoint: "http://your-app-endpoint.com"
+  timeout: 30
+  verify_ssl: true
+
+# Load Test Scenarios
+scenarios:
+  basic_load:
+    description: "Basic load test with 100 concurrent requests"
+    num_requests: 100
+    num_threads: 10
+    path: "/"
+    method: "GET"
+    duration: 60
+  
+  stress_test:
+    description: "Stress test - gradually increase load"
+    max_requests: 1000
+    increment: 100
+    path: "/"
+    method: "GET"
+  
+  sustained_load:
+    description: "Sustained high load test"
+    num_requests: 500
+    num_threads: 50
+    path: "/"
+    method: "GET"
+    duration: 300
+  
+  api_test:
+    description: "API endpoint performance test"
+    num_requests: 200
+    num_threads: 20
+    path: "/api/data"
+    method: "GET"
+    headers:
+      Content-Type: "application/json"
+
+# Success Criteria
+success_criteria:
+  min_success_rate: 95  # percentage
+  max_avg_response_time: 1.0  # seconds
+  max_p99_response_time: 5.0  # seconds
+  max_error_rate: 5  # percentage
+
+# Thresholds for Performance Issues
+thresholds:
+  response_time_warning: 0.5  # seconds
+  response_time_critical: 2.0  # seconds
+  throughput_warning: 100  # requests/second
+  error_rate_warning: 1  # percentage
+
+# Reporting
+reporting:
+  format: "json"  # json, html, csv
+  include_percentiles: [50, 75, 90, 95, 99]
+  output_directory: "./load_test_reports"
+  generate_charts: true
